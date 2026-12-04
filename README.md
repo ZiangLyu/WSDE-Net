@@ -1,31 +1,70 @@
-# WSDE-Net: Wavelet-Driven Semantic-Detail Enhanced Network for Fire Detection
+<div align="center">
 
-This repository contains the implementation of **WSDE-Net**, a fire and smoke detection network built upon the Ultralytics YOLOv8 framework.
+# WSDE-Net
 
-WSDE-Net combines wavelet-based feature extraction, multi-scale semantic-detail fusion, and a DBB-based detection head to improve feature representation for fire and smoke detection.
+### Wavelet-Driven Semantic-Detail Enhanced Network for Fire Detection
+
+Wavelet-based feature extraction · Multi-scale feature integration · DBB-based detection
+
+</div>
+
+---
+
+<div align="center">
+
+## 💛 Special Thanks to Lydia
+
+<img src="assets/lydia.jpg" alt="With gratitude to Lydia (Qianqian Li)" width="260">
+
+### To Lydia · Qianqian Li
+
+Thank you for your kindness, encouragement, and support throughout this journey.<br>
+Your presence has made the difficult days easier and the joyful moments brighter.<br>
+This work carries my heartfelt gratitude to you.
+
+🌷 With gratitude and warm wishes 🌷
+
+</div>
+
+---
 
 ## Overview
 
-The network integrates three components:
+This repository contains the implementation of **WSDE-Net: Wavelet-Driven Semantic-Detail Enhanced Network for Fire Detection**.
 
-- **WDMFR:** Wavelet-based feature extraction that combines spatial features with wavelet-domain information.
-- **MSSDI:** Multi-scale feature integration that brings together semantic information and spatial details.
-- **MBE:** A DBB-based detection component that enhances feature representation through multiple convolutional branches.
+Built upon the Ultralytics YOLOv8 framework, WSDE-Net combines wavelet-based feature extraction, multi-scale semantic-detail integration, and a DBB-based detection head for fire and smoke detection.
 
-The implementation retains the original class names of several underlying operators. The main components can be located as follows:
+The method comprises three components:
 
-| Component | Relevant implementation |
-| --- | --- |
-| Wavelet feature extraction | `ultralytics/nn/Addmodules/WTConv.py` |
-| Multi-scale feature fusion | `ultralytics/nn/Addmodules/ASFYOLO.py` |
-| Semantic-detail integration | `ultralytics/nn/Addmodules/SDI.py` |
-| DBB-based detection head | `ultralytics/nn/Addmodules/Detect_DBB.py` |
-| Network architecture | `ultralytics/cfg/models/v8/yolov8.yaml` |
-| Model construction and module registration | `ultralytics/nn/tasks.py` |
+| Component | Purpose |
+| :--- | :--- |
+| **WDMFR** | Combines spatial features with wavelet-domain information to enhance feature representation. |
+| **MSSDI** | Integrates multi-scale semantic information and spatial details. |
+| **MBE** | Enhances detection features through a DBB-based multi-branch structure. |
 
-The architecture configuration uses `C2f_WTConv`, `Zoom_cat`, `SDI`, `ScalSeq`, `Add`, and `Detect_DBB`.
+The code retains the implementation names of the underlying operators, including `C2f_WTConv`, `Zoom_cat`, `SDI`, `ScalSeq`, `Add`, and `Detect_DBB`.
+
+## Contents
+
+- [Installation](#installation)
+- [Core Implementation](#core-implementation)
+- [Dataset Preparation](#dataset-preparation)
+- [Training](#training)
+- [Evaluation](#evaluation)
+- [Prediction](#prediction)
+- [Cross-Dataset Evaluation](#cross-dataset-evaluation)
+- [Model Weights](#model-weights)
+- [Reproducibility](#reproducibility)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
 
 ## Installation
+
+### 1. Prepare the environment
+
+Install a compatible version of **PyTorch** and **torchvision** for your hardware and CUDA environment.
+
+### 2. Install the local implementation
 
 Run the following commands from the repository root:
 
@@ -34,33 +73,50 @@ pip install -e .
 pip install PyWavelets einops timm
 ```
 
-Install a compatible PyTorch and torchvision pair for your CUDA environment.
+The editable installation ensures that Python loads the modified implementation in this repository.
 
-The current source also imports additional experimental modules that depend on `mmcv.ops`. A compatible MMCV installation with compiled operators is therefore required while these imports remain enabled.
+### 3. Install additional module dependencies
 
-Some experimental modules use `pytorch_wavelets`:
+The current source imports experimental modules that use `mmcv.ops`. A compatible **MMCV installation with compiled operators** is required while these imports remain enabled. Its build must match your PyTorch and CUDA environment.
+
+Additional wavelet modules use:
 
 ```bash
 pip install pytorch_wavelets
 ```
 
-Use the local editable installation to ensure that training and inference load the modified implementation in this repository.
+> The existing `pyproject.toml` does not declare every dependency used by the custom modules. Install these additional dependencies before loading the model.
+
+## Core Implementation
+
+| File | Description |
+| :--- | :--- |
+| `ultralytics/cfg/models/v8/yolov8.yaml` | Main network architecture configuration. |
+| `ultralytics/nn/Addmodules/WTConv.py` | Wavelet convolution and associated feature extraction blocks. |
+| `ultralytics/nn/Addmodules/ASFYOLO.py` | Multi-scale feature alignment and fusion operators. |
+| `ultralytics/nn/Addmodules/SDI.py` | Semantic-detail integration operator. |
+| `ultralytics/nn/Addmodules/Detect_DBB.py` | DBB-based detection head and associated components. |
+| `ultralytics/nn/tasks.py` | Model construction and custom module registration. |
+| `wheat.yaml` | Dataset configuration, currently using the Fire-8 class convention. |
+| `cross_domain_eval/scripts/` | Label mapping and cross-dataset evaluation scripts. |
+
+The repository also includes training, validation, prediction, and data preparation scripts. Some contain local paths from the development environment; update these paths before use.
 
 ## Dataset Preparation
 
 The experiments involve the **FSD** and **Fire-8** datasets.
 
-Prepare images and annotations in YOLO detection format. Each annotation row should contain:
+Prepare the images and annotations in YOLO detection format. Each annotation row must contain:
 
 ```text
 class_id x_center y_center width height
 ```
 
-Bounding box coordinates must be normalized to the range `[0, 1]`.
+The bounding box coordinates must be normalized to `[0, 1]`.
 
-Create or update a dataset YAML file with the dataset location, split paths, and class names.
+### FSD configuration
 
-For example, an FSD configuration can be written as:
+Create a dataset configuration file such as `fsd.yaml`:
 
 ```yaml
 path: /absolute/path/to/FSD
@@ -75,7 +131,9 @@ names:
   1: fire
 ```
 
-The supplied `wheat.yaml` currently follows the Fire-8 class convention:
+### Fire-8 configuration
+
+Update `wheat.yaml` to match your dataset location:
 
 ```yaml
 path: /absolute/path/to/Fire-8
@@ -91,7 +149,9 @@ names:
   2: smoke
 ```
 
-Adjust the split paths to match your downloaded dataset. Keep class IDs consistent with the annotations and the model being evaluated.
+The Fire-8 configuration retains the `default` class index used by the supplied scripts.
+
+> Adjust the split paths to match your dataset directories. Keep the class IDs consistent with the annotations, training configuration, and evaluation checkpoint.
 
 ## Training
 
@@ -99,6 +159,7 @@ The following example constructs the modified nano-scale architecture and starts
 
 ```python
 from ultralytics import YOLO
+
 
 if __name__ == "__main__":
     model = YOLO("ultralytics/cfg/models/v8/yolov8n.yaml")
@@ -118,9 +179,21 @@ if __name__ == "__main__":
 
 The model loader resolves `yolov8n.yaml` to the shared `yolov8.yaml` configuration and selects the nano scale.
 
-The settings above illustrate usage. Use the dataset split, initialization, hyperparameters, and random seeds specified in the paper when reproducing its results.
+To train on FSD, replace `wheat.yaml` with your FSD configuration file.
 
-The supplied `mymytrain.py` loads an existing checkpoint. Update its checkpoint and dataset paths before using it.
+The settings above demonstrate the training interface. For paper reproduction, use the corresponding dataset split, model scale, initialization, hyperparameters, and random seeds.
+
+### Existing training script
+
+The supplied `mymytrain.py` initializes training from an existing checkpoint. Before running it, update:
+
+- The checkpoint path.
+- The dataset configuration path.
+- The training settings and output directory.
+
+```bash
+python mymytrain.py
+```
 
 ## Evaluation
 
@@ -128,6 +201,7 @@ Evaluate a trained checkpoint on the test split:
 
 ```python
 from ultralytics import YOLO
+
 
 if __name__ == "__main__":
     model = YOLO("runs/train/wsde_net/weights/best.pt")
@@ -150,12 +224,15 @@ if __name__ == "__main__":
 
 Use `split="val"` to evaluate the validation set.
 
+The dataset configuration must follow the same class convention as the checkpoint.
+
 ## Prediction
 
-Run detection on an image, directory, or video:
+Run detection on an image, an image directory, or a video:
 
 ```python
 from ultralytics import YOLO
+
 
 if __name__ == "__main__":
     model = YOLO("runs/train/wsde_net/weights/best.pt")
@@ -171,58 +248,98 @@ if __name__ == "__main__":
     )
 ```
 
+Replace `source` with your input path. Visualized predictions are saved to the selected output directory.
+
 ## Cross-Dataset Evaluation
 
-Cross-dataset evaluation scripts are provided in `cross_domain_eval/scripts/`.
+The repository provides scripts for evaluating a source-trained model on a target dataset **without fine-tuning**.
+
+### Evaluation directions
 
 | Direction | Label mapping script | Evaluation script |
-| --- | --- | --- |
-| FSD → Fire-8 | `remap_fire8_to_fsd.py` | `eval_fsd_to_fire8.py` |
-| Fire-8 → FSD | `remap_fire8.py` | `eval_fire8_to_fsd.py` |
+| :--- | :--- | :--- |
+| **FSD → Fire-8** | `remap_fire8_to_fsd.py` | `eval_fsd_to_fire8.py` |
+| **Fire-8 → FSD** | `remap_fire8.py` | `eval_fire8_to_fsd.py` |
 
-The two datasets use different class IDs:
+All scripts are located in `cross_domain_eval/scripts/`.
 
-| Category | FSD | Fire-8 |
-| --- | --- | --- |
+### Class alignment
+
+FSD and Fire-8 use different class IDs:
+
+| Category | FSD class ID | Fire-8 class ID |
+| :--- | :---: | :---: |
 | Smoke | 0 | 2 |
 | Fire | 1 | 0 |
 | Default | — | 1 |
 
-Before evaluation:
+Target annotations must be mapped to the class convention of the source-trained model.
 
-1. Prepare the target dataset with labels mapped to the source model's class convention.
-2. Update the dataset paths in the mapping scripts and evaluation YAML files.
-3. Update `WEIGHTS`, `DATA`, and `PROJECT` in the evaluation script.
-4. Run the corresponding evaluation script.
+For **FSD → Fire-8**, the supplied mapping script converts Fire-8 smoke and fire annotations to FSD IDs and removes `default` annotations.
+
+For **Fire-8 → FSD**, the supplied mapping script converts FSD annotations to the corresponding Fire-8 IDs.
+
+### Procedure
+
+1. Update the source and output paths in the appropriate label mapping script.
+2. Run the mapping script and prepare the target evaluation images.
+3. Update the target dataset YAML file.
+4. Set `WEIGHTS`, `DATA`, and `PROJECT` in the evaluation script.
+5. Run the corresponding evaluation command.
+
+**FSD → Fire-8:**
 
 ```bash
 python cross_domain_eval/scripts/eval_fsd_to_fire8.py
+```
+
+**Fire-8 → FSD:**
+
+```bash
 python cross_domain_eval/scripts/eval_fire8_to_fsd.py
 ```
 
-These scripts evaluate source-trained checkpoints on the target dataset without fine-tuning.
+Use the source-trained checkpoint directly during evaluation.
 
 ## Model Weights
 
-The supplied `weights/` directory contains the YOLOv8 initialization checkpoints `yolov8n.pt` and `yolov8s.pt`.
+The supplied source package includes the following YOLOv8 initialization checkpoints:
 
-Trained WSDE-Net checkpoints are not included in the current source package. Evaluation and prediction require a checkpoint trained with the corresponding architecture.
+- `weights/yolov8n.pt`
+- `weights/yolov8s.pt`
 
-## Reproducibility Notes
+Trained WSDE-Net checkpoints are not included in the current source package.
 
-- Replace machine-specific paths in the supplied scripts before running them.
-- Keep dataset splits and class mappings consistent across experiments.
-- Use the same model scale and initialization as the experiment being reproduced.
-- Record random seeds and report results across multiple runs where required.
-- For speed comparisons, keep hardware, input size, batch size, numerical precision, and warm-up settings consistent.
-- Distinguish model inference time from preprocessing, postprocessing, and total execution time.
+Evaluation and prediction require a checkpoint trained with the corresponding modified architecture. Keep the local custom module implementations available when loading these checkpoints.
+
+## Reproducibility
+
+For consistent experiments:
+
+- Use the dataset splits and training settings specified in the paper.
+- Keep model scale, initialization, image size, and class mappings consistent.
+- Record random seeds and aggregate multiple runs where required.
+- Use the same checkpoint selection protocol across methods.
+- Separate validation-based model selection from final test evaluation.
+
+For efficiency measurements, report the hardware, input size, batch size, numerical precision, and warm-up procedure. Distinguish model inference time from preprocessing, postprocessing, and total execution time.
 
 ## Acknowledgements
 
-This implementation builds upon Ultralytics YOLOv8 and incorporates wavelet convolution, multi-scale feature fusion, semantic-detail integration, and Diverse Branch Block components.
+This repository builds upon **Ultralytics YOLOv8** and incorporates components from wavelet convolution, multi-scale feature fusion, semantic-detail integration, and Diverse Branch Block implementations.
 
-We thank the authors and maintainers of the underlying open-source projects.
+We thank the authors and maintainers of the underlying open-source projects for making their work available.
 
 ## License
 
-See [LICENSE](LICENSE) for the license included with this repository. Retain the license notices and attribution accompanying the underlying source code.
+Please refer to [LICENSE](LICENSE) for the license included with this repository.
+
+Retain the license notices and attribution accompanying the underlying source code.
+
+---
+
+<div align="center">
+
+Made with dedication to research, and gratitude to those who make the journey brighter. 💛
+
+</div>
