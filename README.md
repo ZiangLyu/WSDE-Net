@@ -12,21 +12,21 @@ Wavelet-based feature extraction · Multi-scale feature integration · DBB-based
 
 <div align="center">
 
-## 💛 Special Thanks to Lydia
+  <h2>🌷 Special Thanks to Lydia 🌷</h2>
 
-<img src="lydia.jpg" alt="With gratitude to Lydia (Qianqian Li)" width="260">
+  <img src="lydia.jpg" alt="For Lydia (Qianqian Li)" width="240">
 
-### To Lydia(Qianqian Li)
+  <h3>💛 To my dear senior labmate, Lydia (Qianqian Li) 💛</h3>
 
-Thank you for your kindness, encouragement, and support throughout this journey.<br>
-Your presence has made the difficult days easier and the joyful moments brighter.<br>
-This work carries my heartfelt gratitude to you.
+  <p>
+    Thank you for your guidance, kindness, and encouragement.<br>
+    I am grateful to have you by my side throughout this research journey.
+  </p>
 
-🌷 With gratitude and warm wishes 🌷
+  <p><em>✨ May your days be as bright and warm as the kindness you share. ✨</em></p>
 
 </div>
 
----
 
 ## Overview
 
