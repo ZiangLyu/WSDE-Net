@@ -1,0 +1,13 @@
+# 跨数据集评测:FSD 训练权重 -> Fire-8 测试集
+# 类别顺序对齐 FSD: 0=smoke, 1=fire
+
+path: /root/autodl-tmp/yolov8/cross_domain_eval/fsd_to_fire8
+train: images
+val: images
+test: images
+
+nc: 2
+names:
+  0: smoke
+  1: fire
+

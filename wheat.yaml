@@ -1,0 +1,15 @@
+path: /root/autodl-tmp/yolov8/fire-8
+train: /root/autodl-tmp/yolov8/fire-8/train
+val: /root/autodl-tmp/yolov8/fire-8/valid
+#test: /root/autodl-tmp/yolov8/yolov8_dataset/test
+
+
+
+nc: 3 # 填写类别数
+
+names:
+  0: fire
+  1: default
+  2: smoke
+
+# train,val,test的路径根据自己情况而定
