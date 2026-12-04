@@ -16,7 +16,7 @@ Wavelet-based feature extraction · Multi-scale feature integration · DBB-based
 
 <img src="lydia.jpg" alt="With gratitude to Lydia (Qianqian Li)" width="260">
 
-### To Lydia · Qianqian Li
+### To Lydia(Qianqian Li)
 
 Thank you for your kindness, encouragement, and support throughout this journey.<br>
 Your presence has made the difficult days easier and the joyful moments brighter.<br>
