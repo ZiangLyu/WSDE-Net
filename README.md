@@ -1,14 +1,8 @@
 <div align="center">
 
-# WSDE-Net
-
-### Wavelet-Driven Semantic-Detail Enhanced Network for Fire Detection
-
-Wavelet-based feature extraction · Multi-scale feature integration · DBB-based detection
+# WSDE-Net: Wavelet-Driven Semantic-Detail Enhanced Network for Fire Detection
 
 </div>
-
----
 
 <div align="center">
 
